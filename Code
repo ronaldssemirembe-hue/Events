@@ -1,0 +1,26 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { Dashboard } from "@/features/workspace/Dashboard";
+import { catalogueQuery } from "@/features/workspace/queries";
+import { pageHead } from "@/lib/metadata";
+import { supabase } from "@/integrations/supabase/client";
+export const Route = createFileRoute("/")({
+  head: () =>
+    pageHead(
+      "Celebrate Together",
+      "Plan weddings and Kwanjula, coordinate guests, track contributions and discover Uganda’s event services.",
+    ),
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogueQuery),
+  component: Index,
+});
+function Index() {
+  const { data } = useSuspenseQuery(catalogueQuery);
+  const navigate = useNavigate();
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) navigate({ to: "/dashboard", replace: true });
+    });
+  }, [navigate]);
+  return <Dashboard catalogue={data.catalogue} />;
+}
